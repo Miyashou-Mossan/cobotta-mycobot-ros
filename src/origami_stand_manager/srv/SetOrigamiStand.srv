@@ -1,0 +1,9 @@
+# Request
+string stand_name
+string sha256
+---
+# Response
+bool success
+string applied_stand
+string applied_sha256
+string message
