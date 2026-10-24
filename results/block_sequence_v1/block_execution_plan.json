@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "sequence_type": "cobotta_vacuum_block_execution_plan",
+  "source_block_sequence_file": "/home/maeda/catkin_ws/results/block_sequence_v1/block_sequence.json",
+  "vacuum_on_after": "SAFEZERO_TO_PRE",
+  "vacuum_off_after": "GRIPPER_RELEASE",
+  "plan": [
+    {
+      "type": "ARM_MOTION",
+      "name": "SAFEZERO_TO_PRE",
+      "source_block_index": 0,
+      "plan_index": 0
+    },
+    {
+      "type": "VACUUM_EVENT",
+      "name": "VACUUM_ON",
+      "command": "ON",
+      "plan_index": 1
+    },
+    {
+      "type": "ARM_MOTION",
+      "name": "PRE_TO_P0",
+      "source_block_index": 1,
+      "plan_index": 2
+    },
+    {
+      "type": "GRIPPER_EVENT",
+      "name": "GRIPPER_CLOSE",
+      "source_block_index": 2,
+      "plan_index": 3
+    },
+    {
+      "type": "ARM_MOTION",
+      "name": "FOLD",
+      "source_block_index": 3,
+      "plan_index": 4
+    },
+    {
+      "type": "ARM_MOTION",
+      "name": "RELEASE_RETREAT",
+      "source_block_index": 4,
+      "plan_index": 5
+    },
+    {
+      "type": "GRIPPER_EVENT",
+      "name": "GRIPPER_RELEASE",
+      "source_block_index": 5,
+      "plan_index": 6
+    },
+    {
+      "type": "VACUUM_EVENT",
+      "name": "VACUUM_OFF",
+      "command": "OFF",
+      "plan_index": 7
+    },
+    {
+      "type": "ARM_MOTION",
+      "name": "POST_RELEASE_RETREAT",
+      "source_block_index": 6,
+      "plan_index": 8
+    },
+    {
+      "type": "GRIPPER_EVENT",
+      "name": "FULL_OPEN",
+      "source_block_index": 7,
+      "plan_index": 9
+    },
+    {
+      "type": "ARM_MOTION",
+      "name": "RETURN_SAFEZERO",
+      "source_block_index": 8,
+      "plan_index": 10
+    }
+  ]
+}
