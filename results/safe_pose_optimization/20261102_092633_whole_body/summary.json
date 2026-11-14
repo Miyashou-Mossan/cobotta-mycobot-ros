@@ -1,0 +1,136 @@
+{
+  "status": "SAMPLED_WHOLE_BODY_BASELINE_NOT_A_SAFETY_CERTIFICATE",
+  "samples": 22000,
+  "uniform_samples": 20000,
+  "local_refinement_samples": 2000,
+  "cross_arm_nonpositive_distance_count": 0,
+  "scene_collision_free_sample_count": 415,
+  "scene_collision_free_uniform_count": 415,
+  "minimum_all": {
+    "index": 21900,
+    "phase": "local_refine",
+    "distance_m": 0.06029029932962816,
+    "scene_collision_free": false,
+    "link_pair": [
+      "cobotta_J1",
+      "mycobot_tool_link"
+    ],
+    "q_rad": [
+      2.6779518791392327,
+      1.6701026971719373,
+      0.016936990158892655,
+      0.5467380779399106,
+      -0.5936786257846997,
+      0.001821071516099497
+    ],
+    "nearest_world_points_m": [
+      [
+        0.045127201825380325,
+        -0.009284960106015205,
+        0.16631600272655486
+      ],
+      [
+        0.10426967634345263,
+        -0.01861299127403353,
+        0.17339242383215675
+      ]
+    ]
+  },
+  "minimum_scene_collision_free": {
+    "index": 10585,
+    "phase": "uniform",
+    "distance_m": 0.10320654056872988,
+    "scene_collision_free": true,
+    "link_pair": [
+      "cobotta_J1",
+      "mycobot_tool_link"
+    ],
+    "q_rad": [
+      0.12661690724269192,
+      -1.7437713298350528,
+      0.8350203940231351,
+      -1.8385369328592107,
+      3.0353871646952535,
+      -0.7668986121927244
+    ],
+    "nearest_world_points_m": [
+      [
+        0.04438188085409859,
+        -0.006029778270554304,
+        0.1759517361992713
+      ],
+      [
+        0.14405116751352592,
+        -0.02811000309348548,
+        0.19112035461805293
+      ]
+    ]
+  },
+  "minimum_uniform": {
+    "index": 15543,
+    "phase": "uniform",
+    "distance_m": 0.07702241981985651,
+    "scene_collision_free": false,
+    "link_pair": [
+      "cobotta_J1",
+      "mycobot_tool_link"
+    ],
+    "q_rad": [
+      2.9190465006734,
+      1.573901394569981,
+      0.19127975346280746,
+      0.3947895468035827,
+      0.618310965280561,
+      0.302224867830156
+    ],
+    "nearest_world_points_m": [
+      [
+        0.04426736822571992,
+        -0.005529645519441593,
+        0.1774321898680035
+      ],
+      [
+        0.11801901802134357,
+        -0.024206090657797642,
+        0.18944625264143228
+      ]
+    ]
+  },
+  "shape_count": 21,
+  "mycobot_shape_count": 11,
+  "cobotta_shape_count": 10,
+  "nearest_point_distance_max_error_m": 3.3306690738754696e-16,
+  "analytical_bound": "shoulder=  0.44600000000000001 -0.070000000000000007   0.21156000000000003\nmycobot_outer_radius_m=0.39136238513191479\nradius_link=mycobot_tool_link\ncobotta_shoulder_surface_distance_m=0.40796118637576112\nnearest_cobotta_link=cobotta_J1\nconservative_separation_lower_bound_m=0.016598801243846328\nNOTE: MyCobot fixed base is excluded from moving sphere; included in sampled cross-arm distances.\n",
+  "settings": {
+    "safezero_rad": [
+      0,
+      0,
+      0.35,
+      0,
+      0,
+      0
+    ],
+    "gripper_joint_m": 0.015,
+    "gripper_mimic_joint_m": -0.015,
+    "collision_distance": "MoveIt FCL unpadded; cross-arm pairs only; local ACM override does not change runtime scene",
+    "validity_filter": "MoveIt checkCollision group mycobot_arm; runtime scene ACM; isolated state validity, not path reachability",
+    "random_seed": 20261102,
+    "uniform_distribution": "independent URDF/MoveIt position bounds for each MyCobot joint"
+  },
+  "limitations": [
+    "Sampling does not certify the continuous joint domain.",
+    "Raw samples include configurations invalid due to self/environment collision.",
+    "Projected sampled local-box envelopes intentionally overestimate geometry at sampled poses and do not cover unsampled poses.",
+    "Real operating joint limits and calibration uncertainty remain unverified.",
+    "No clearance margin is adopted by this audit.",
+    "SafeZero only; alternative standby poses are not evaluated."
+  ],
+  "continuous_model_bound": {
+    "moving_shape_separation_lower_bound_m": 0.01659880124384633,
+    "fixed_base_aabb_separation_lower_bound_m": 0.33540571090692195,
+    "whole_mycobot_separation_lower_bound_m": 0.01659880124384633,
+    "pivot_outside_each_cobotta_link_aabb": true,
+    "scope": "Registered collision geometry, SafeZero, 15 mm gripper joint; no padding/calibration margin; floating-point calculation, not formal interval arithmetic"
+  },
+  "scene_filter_warning": "Independent GetStateValidity verification rejected the raw nearest witness because mycobot_allowed_contact_link contacts mycobot_tool_link. These are fixed parts of one tool. Current scene does not allow this pair; existing allow_mycobot_contact_collision.py has a rule for this pair but also changes tool-to-paper/stand rules, so it was not executed. The 103 mm filtered-sample value is not adopted as a task-reachable-workspace minimum."
+}

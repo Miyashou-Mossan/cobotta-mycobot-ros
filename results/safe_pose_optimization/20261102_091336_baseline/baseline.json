@@ -1,0 +1,187 @@
+{
+  "status": "BASELINE_ONLY_NOT_OPTIMIZED",
+  "safezero_joints_rad": [
+    0.0,
+    0.0,
+    0.35,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "world_positions_m": {
+    "cobotta_tool_link": [
+      0.08954667535304436,
+      -0.0445,
+      0.6531426968021663
+    ],
+    "mycobot_base": [
+      0.446,
+      -0.07,
+      0.08
+    ],
+    "mycobot_link1": [
+      0.446,
+      -0.07,
+      0.21156000000000003
+    ],
+    "set_tool_base_link": [
+      0.025,
+      -0.175,
+      0.0495
+    ],
+    "set_cap_link": [
+      0.025,
+      -0.1748196622120599,
+      -0.042459999338202686
+    ]
+  },
+  "mycobot_joint_limits_rad": [
+    {
+      "name": "mycobot_joint1",
+      "lower": -3.14,
+      "upper": 3.14159
+    },
+    {
+      "name": "mycobot_joint2",
+      "lower": -3.14,
+      "upper": 3.14159
+    },
+    {
+      "name": "mycobot_joint3",
+      "lower": -3.14,
+      "upper": 3.14159
+    },
+    {
+      "name": "mycobot_joint4",
+      "lower": -3.14,
+      "upper": 3.14159
+    },
+    {
+      "name": "mycobot_joint5",
+      "lower": -3.14,
+      "upper": 3.14159
+    },
+    {
+      "name": "mycobot_joint6",
+      "lower": -3.14,
+      "upper": 3.14159
+    }
+  ],
+  "mycobot_tcp_outer_radius_m": 0.3825906338751259,
+  "sample_count": 50000,
+  "random_seed": 20261102,
+  "sampled_tcp_bounds_m": {
+    "min": [
+      0.12053005247862407,
+      -0.3899899423543397,
+      -0.10541281418514845
+    ],
+    "max": [
+      0.7663103752732846,
+      0.24898246517159633,
+      0.5264802337146292
+    ]
+  },
+  "existing_timed_arm_blocks": [
+    {
+      "file": "/home/maeda/catkin_ws/results/phase1e/release_pipeline_candidate522/complete_timed/arm_motion_00_timed.yaml",
+      "duration_sec": 41.149482574,
+      "point_count": 108,
+      "start_joints": [
+        0.0,
+        0.0,
+        0.35,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "end_joints": [
+        -0.36086034966588504,
+        1.0546260421805846,
+        2.211787033304039,
+        2.9363236971004594,
+        1.6904745253179427,
+        -1.5955950130740906
+      ]
+    },
+    {
+      "file": "/home/maeda/catkin_ws/results/phase1e/release_pipeline_candidate522/complete_timed/arm_motion_02_timed.yaml",
+      "duration_sec": 50.215734581,
+      "point_count": 119,
+      "start_joints": [
+        -0.36086034966588504,
+        1.0546260421805846,
+        2.211787033304039,
+        2.9363236971004594,
+        1.6904745253179427,
+        -1.5955950130740906
+      ],
+      "end_joints": [
+        -1.0550227602035755,
+        1.0679013057505684,
+        1.3627614149175549,
+        1.8385303789003224,
+        1.3283576506755965,
+        2.1959299898999216
+      ]
+    },
+    {
+      "file": "/home/maeda/catkin_ws/results/phase1e/release_pipeline_candidate522/complete_timed/arm_motion_04_timed.yaml",
+      "duration_sec": 3.312196751,
+      "point_count": 32,
+      "start_joints": [
+        -1.0550227602035755,
+        1.0679013057505684,
+        1.3627614149175549,
+        1.8385303789003224,
+        1.3283576506755965,
+        2.1959299898999216
+      ],
+      "end_joints": [
+        -1.0178080633713327,
+        1.1570696090062127,
+        1.1251387001037392,
+        1.826412557969525,
+        1.26441223380166,
+        2.337789182449694
+      ]
+    },
+    {
+      "file": "/home/maeda/catkin_ws/results/phase1e/release_pipeline_candidate522/complete_timed/arm_motion_06_timed.yaml",
+      "duration_sec": 29.503897718,
+      "point_count": 66,
+      "start_joints": [
+        -1.0178080633713327,
+        1.1570696090062127,
+        1.1251387001037392,
+        1.826412557969525,
+        1.26441223380166,
+        2.337789182449694
+      ],
+      "end_joints": [
+        -1.1605923809111113e-05,
+        -9.245720226317696e-07,
+        0.34999541027038356,
+        9.485231954604389e-05,
+        -2.678802539594472e-05,
+        9.984885663725437e-05
+      ]
+    }
+  ],
+  "runtime": {
+    "checked": true,
+    "master_uri": "http://localhost:11311",
+    "robot_description_available": true,
+    "robot_description_sha256": "2d2773078c5f1bd115f008ba2f9f5c7269bb1233c1179c78cb8d8ecba898c483",
+    "matches_file_bytes": true
+  },
+  "limitations": [
+    "TCP cloud is not a whole-arm occupancy map.",
+    "Samples ignore collision and may include unreachable-from-start configurations.",
+    "Outer radius covers crease TCP only, not tool or arm volume.",
+    "Real MyCobot operating joint limits are unconfirmed.",
+    "Live planning scene and tool grasp/withdrawal poses are unconfirmed.",
+    "Stored trajectory times represent one prior case, not physical measurements.",
+    "No candidate has been certified or selected."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "minimum_all": {
+    "valid": false,
+    "contact_pairs": [
+      [
+        "mycobot_allowed_contact_link",
+        "mycobot_tool_link"
+      ]
+    ]
+  },
+  "minimum_scene_collision_free": {
+    "valid": true,
+    "contact_pairs": []
+  }
+}

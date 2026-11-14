@@ -1,0 +1,35 @@
+{
+  "git_head": "2feb05888a393a71f529abf7de222e3aa2ca588d",
+  "git_branch": "mycobot-contact-boundary",
+  "git_status": "M src/cobotta_mycobot_dual_robot_moveit_config/launch/moveit.rviz\n M src/origami_grasp_bridge/scripts/cobotta_phase1d_deepest_first_reverse_search.py\n?? AGENTS.md\n?? results/safe_pose_optimization/\n?? results/stand_manager/\n?? src/origami_grasp_bridge/scripts/safe_pose_baseline_audit.py",
+  "input_sha256": {
+    "/home/maeda/catkin_ws/src/dual_robot_description/urdf/dual_robot.urdf": "2d2773078c5f1bd115f008ba2f9f5c7269bb1233c1179c78cb8d8ecba898c483",
+    "/home/maeda/catkin_ws/src/origami_grasp_bridge/scripts/cobotta_generic_return_to_safezero.py": "d3ffddf8ab5f6e9fe601d18978c55a07dbf67067fbfc308cd694f74af44e4975",
+    "/home/maeda/catkin_ws/src/cobotta_mycobot_dual_robot_moveit_config/config/joint_limits.yaml": "7699456b54d03eafa611f1b4f3aac4a8b3951801da53d2ef5bc70bafdf0a2959",
+    "/home/maeda/catkin_ws/src/origami_grasp_bridge/scripts/safe_pose_baseline_audit.py": "640726a59463426b81b96e674a5ded566a8b62570b4decd790c39ee3f586558f",
+    "/home/maeda/catkin_ws/results/phase1e/release_pipeline_candidate522/complete_timed/arm_motion_00_timed.yaml": "688144cebfcdbb8189d776ea6f83db8648fa49aadf41a25033aaaf32df69f637",
+    "/home/maeda/catkin_ws/results/phase1e/release_pipeline_candidate522/complete_timed/arm_motion_02_timed.yaml": "ec0e46809b1647e327a252990a1a63a4eaf9a6af2ed926eb1fcda4574d96f44f",
+    "/home/maeda/catkin_ws/results/phase1e/release_pipeline_candidate522/complete_timed/arm_motion_04_timed.yaml": "0ed8b172b09bd8418d771f3a8feb5ea7895ba72077f6320fe1751098341b1cca",
+    "/home/maeda/catkin_ws/results/phase1e/release_pipeline_candidate522/complete_timed/arm_motion_06_timed.yaml": "a4a1ee2fe1a87316eae1231c8367b33b460afb4d7a54adb6526b6f8d9224355b",
+    "/tmp/read_safe_pose_scene.py": "31e846467c02b1e3c77722e5179f7571c396f02416544d17a26a3aa36a6be33a",
+    "/home/maeda/catkin_ws/src/dual_robot_description/meshes/environment/paper_stand/base_up.STL": "1e9e6ee9e120f405a5c751b5e2fdf809f9e95875c8b1ed398a2d06d97827626d",
+    "/home/maeda/catkin_ws/src/origami_grasp_bridge/scripts/safe_pose_scene_snapshot.py": "56ba0a668ada61263ae4b243452e0dfe191c76c6d673eeb6a921d5e61789255b"
+  },
+  "configuration": {
+    "samples": 50000,
+    "seed": 20261102,
+    "collision_checks": false,
+    "execution": false
+  },
+  "outputs": [
+    "README.md",
+    "baseline.json",
+    "manifest.json",
+    "mycobot_crease_tcp_samples.csv",
+    "planning_scene_snapshot.yaml",
+    "runtime_robot_description.urdf",
+    "runtime_scene_summary.json"
+  ],
+  "recorded_at_jst": "20261102_091336",
+  "snapshot_source_note": "Read-only snapshot source was parameterized after capture to require an output directory and prevent overwriting snapshots."
+}

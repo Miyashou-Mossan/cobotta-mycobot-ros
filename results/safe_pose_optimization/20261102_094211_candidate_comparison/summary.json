@@ -1,0 +1,113 @@
+{
+  "status": "DIAGNOSTIC_CANDIDATES_NOT_ADOPTED",
+  "original_scene_free": 415,
+  "local_tool_pair_free": 9263,
+  "local_filter_minimum_sampled_cross_arm_distance_m": 0.06029029932962816,
+  "local_acm_change": [
+    [
+      "mycobot_allowed_contact_link",
+      "mycobot_tool_link",
+      true
+    ]
+  ],
+  "selected_candidates": [
+    {
+      "id": "0",
+      "geometry_lower_bound_m": "0.016598801243846328",
+      "scene_collision_free": "1",
+      "table_time_lower_bound_sec": "68.521050884302682",
+      "tool_holder_distance_m": "0.62095171205313804",
+      "combined_proxy_score": "1",
+      "tcp_x": "0.089546675353044364",
+      "tcp_y": "-0.044499999999999998",
+      "tcp_z": "0.65314269680216619",
+      "q1": "0",
+      "q2": "0",
+      "q3": "0.34999999999999998",
+      "q4": "0",
+      "q5": "0",
+      "q6": "0",
+      "label": "現在のSafeZero"
+    },
+    {
+      "id": "51785",
+      "geometry_lower_bound_m": "0.016631520382172249",
+      "scene_collision_free": "1",
+      "table_time_lower_bound_sec": "54.342595532318427",
+      "tool_holder_distance_m": "0.58893069921756025",
+      "combined_proxy_score": "0.87075560107942218",
+      "tcp_x": "0.19829080722128198",
+      "tcp_y": "-0.04582912697088018",
+      "tcp_z": "0.597336243940081",
+      "q1": "-0.2831002999179526",
+      "q2": "0.071582491528687342",
+      "q3": "0.40327337345940056",
+      "q4": "0.91308214454402714",
+      "q5": "0.34574380955264711",
+      "q6": "0.83266895388064521",
+      "label": "台への移動優先"
+    },
+    {
+      "id": "1086",
+      "geometry_lower_bound_m": "0.016644264509982298",
+      "scene_collision_free": "1",
+      "table_time_lower_bound_sec": "160.29967942108794",
+      "tool_holder_distance_m": "0.22776919696321296",
+      "combined_proxy_score": "1.3531144948310008",
+      "tcp_x": "-0.1283235282773848",
+      "tcp_y": "-0.068232217251983265",
+      "tcp_z": "0.17977410843645483",
+      "q1": "2.5200729978935104",
+      "q2": "0.64648320885871935",
+      "q3": "2.2904995640171477",
+      "q4": "1.4730473287983923",
+      "q5": "1.8602555874541336",
+      "q6": "1.0390102622307955",
+      "label": "右側工具台に近い候補"
+    }
+  ],
+  "local_plan_comparison": {
+    "0": {
+      "successful_roundtrips": 3,
+      "planned_roundtrip_times_sec": [
+        69.40845245465282,
+        68.52096504941301,
+        88.95202918839304
+      ],
+      "median_sec": 69.40845245465282,
+      "scope": "Standby to one saved PRE-GRASP, plus saved retreat end to standby. MyCobot joints all zero, stationary. Not whole task time."
+    },
+    "51785": {
+      "successful_roundtrips": 3,
+      "planned_roundtrip_times_sec": [
+        56.504452336030724,
+        61.96883813420022,
+        60.40617965030219
+      ],
+      "median_sec": 60.40617965030219,
+      "scope": "Standby to one saved PRE-GRASP, plus saved retreat end to standby. MyCobot joints all zero, stationary. Not whole task time."
+    },
+    "1086": {
+      "successful_roundtrips": 2,
+      "planned_roundtrip_times_sec": [
+        184.41950723095215,
+        172.63664095851266
+      ],
+      "median_sec": 178.5280740947324,
+      "scope": "Standby to one saved PRE-GRASP, plus saved retreat end to standby. MyCobot joints all zero, stationary. Not whole task time."
+    }
+  },
+  "geometry_threshold_m": 0.016597,
+  "sphere_radius_m": 0.3913623851319148,
+  "timing_proxy": "max joint travel / scaled velocity for standby→one PRE plus one retreat→standby; ignores acceleration and obstacles",
+  "tool_holder_distance": "Distance to holder link origin, not grasp target or tool task time",
+  "limitations": [
+    "No real execution or runtime scene changes.",
+    "One saved table case only; tool pickup target and withdrawal path unconfirmed.",
+    "Transit plans assume stationary MyCobot at all-zero joints.",
+    "Standby geometry bound does not certify transit while MyCobot moves.",
+    "Local planning: 3 repeats per leg, not full statistical benchmark.",
+    "Coarse search plus shortlisting; no global optimum claim.",
+    "Simplified convex hulls are for display only."
+  ]
+}
