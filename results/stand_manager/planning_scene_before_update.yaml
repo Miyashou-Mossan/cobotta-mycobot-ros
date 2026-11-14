@@ -1,0 +1,20 @@
+collision_ids:
+- cobotta_mount
+- ground
+- mycobot_mount
+- paper_stand
+paper_stand:
+  frame: world
+  position:
+    x: 0.26
+    y: 0.036066
+    z: 0.107
+  orientation:
+    x: -0.27059817790077156
+    y: 0.6532814294902178
+    z: -0.6532814294902178
+    w: 0.27059817790077156
+  vertices: 10512
+  triangles: 3504
+source_stl: /home/maeda/origami_stands/base_up.STL
+source_sha256: 1e9e6ee9e120f405a5c751b5e2fdf809f9e95875c8b1ed398a2d06d97827626d
