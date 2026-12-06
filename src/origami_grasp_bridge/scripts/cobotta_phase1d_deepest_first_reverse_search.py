@@ -2,14 +2,19 @@
 # -*- coding: utf-8 -*-
 
 import copy
+import ctypes
 import json
 import math
+import os
 import sys
 import time
 
 import numpy as np
 import rospy
 import moveit_commander
+import tf2_ros
+
+from tf2_geometry_msgs import do_transform_pose
 
 from geometry_msgs.msg import (
     Pose,
@@ -87,6 +92,10 @@ MAX_JUMP_RAD = math.radians(
 )
 
 PRE_STEPS = 30
+
+IKFAST_REFERENCE_POSITION_M = 0.0001
+IKFAST_REFERENCE_ROTATION_RAD = 0.001
+IKFAST_MAX_RAW_SOLUTIONS = 64
 
 
 def set_arm_joints(
@@ -326,6 +335,345 @@ def add_distinct_solution(
     })
 
     return True
+
+
+def rotation_error_rad(lhs, rhs):
+    relative = np.asarray(
+        lhs,
+        dtype=float,
+    ).T.dot(
+        np.asarray(
+            rhs,
+            dtype=float,
+        )
+    )
+
+    cosine = max(
+        -1.0,
+        min(
+            1.0,
+            (
+                float(np.trace(relative))
+                - 1.0
+            ) / 2.0,
+        ),
+    )
+
+    return math.acos(cosine)
+
+
+class CobottaFoldIkFast:
+    """C-1 validated IKFast endpoint enumerator used only at FINISH."""
+
+    def __init__(self, tf_buffer):
+        self.tf_buffer = tf_buffer
+        self.library = ctypes.CDLL(
+            "libcobotta_fold_ikfast.so"
+        )
+
+        pointer = ctypes.POINTER(
+            ctypes.c_double
+        )
+
+        self.library.cobotta_fold_ikfast_num_joints.restype = (
+            ctypes.c_int
+        )
+        self.library.cobotta_fold_ikfast_num_free_parameters.restype = (
+            ctypes.c_int
+        )
+        self.library.cobotta_fold_ikfast_solve.argtypes = [
+            pointer,
+            pointer,
+            pointer,
+            ctypes.c_int,
+        ]
+        self.library.cobotta_fold_ikfast_solve.restype = (
+            ctypes.c_int
+        )
+        self.library.cobotta_fold_ikfast_fk.argtypes = [
+            pointer,
+            pointer,
+            pointer,
+        ]
+        self.library.cobotta_fold_ikfast_fk.restype = (
+            ctypes.c_int
+        )
+
+        if (
+            self.library.cobotta_fold_ikfast_num_joints()
+            != 6
+        ):
+            raise RuntimeError(
+                "IKFast joint count is not 6"
+            )
+
+        if (
+            self.library.cobotta_fold_ikfast_num_free_parameters()
+            != 0
+        ):
+            raise RuntimeError(
+                "IKFast unexpectedly has free parameters"
+            )
+
+    @staticmethod
+    def array(values):
+        values = list(map(float, values))
+
+        return (
+            ctypes.c_double * len(values)
+        )(*values)
+
+    def target_in_base(self, target):
+        frame_id = (
+            target.header.frame_id
+            if target.header.frame_id
+            else "paper_center"
+        )
+
+        transform = self.tf_buffer.lookup_transform(
+            "cobotta_base_link",
+            frame_id,
+            rospy.Time(0),
+            rospy.Duration(1.0),
+        )
+
+        target_base = do_transform_pose(
+            target,
+            transform,
+        )
+
+        pose = target_base.pose
+        translation = np.array([
+            pose.position.x,
+            pose.position.y,
+            pose.position.z,
+        ], dtype=float)
+        rotation = quaternion_matrix([
+            pose.orientation.x,
+            pose.orientation.y,
+            pose.orientation.z,
+            pose.orientation.w,
+        ])[:3, :3]
+
+        return translation, rotation
+
+    def solve(self, translation, rotation):
+        translation_buffer = self.array(
+            translation
+        )
+        rotation_buffer = self.array(
+            np.asarray(rotation).reshape(9)
+        )
+        output = (
+            ctypes.c_double
+            * (6 * IKFAST_MAX_RAW_SOLUTIONS)
+        )()
+
+        count = self.library.cobotta_fold_ikfast_solve(
+            translation_buffer,
+            rotation_buffer,
+            output,
+            IKFAST_MAX_RAW_SOLUTIONS,
+        )
+
+        if count < 0:
+            raise RuntimeError(
+                "IKFast solve failed/capacity exceeded: {}"
+                .format(count)
+            )
+
+        return [
+            [
+                float(output[6 * i + j])
+                for j in range(6)
+            ]
+            for i in range(count)
+        ]
+
+    def fk(self, joints):
+        joints_buffer = self.array(joints)
+        translation = (
+            ctypes.c_double * 3
+        )()
+        rotation = (
+            ctypes.c_double * 9
+        )()
+
+        if self.library.cobotta_fold_ikfast_fk(
+            joints_buffer,
+            translation,
+            rotation,
+        ) != 0:
+            raise RuntimeError(
+                "IKFast FK failed"
+            )
+
+        return (
+            np.array([
+                translation[i]
+                for i in range(3)
+            ], dtype=float),
+            np.array([
+                rotation[i]
+                for i in range(9)
+            ], dtype=float).reshape(3, 3),
+        )
+
+    def enumerate_finish_solutions(
+        self,
+        target,
+        seed_bank,
+        joint_limits,
+        robot_state,
+        check_validity,
+    ):
+        translation, rotation = (
+            self.target_in_base(target)
+        )
+        raw_solutions = self.solve(
+            translation,
+            rotation,
+        )
+        valid_solutions = []
+
+        for joints in raw_solutions:
+            if not all(
+                lo - 1.0e-12 <= value <= hi + 1.0e-12
+                for value, (lo, hi)
+                in zip(joints, joint_limits)
+            ):
+                continue
+
+            fk_translation, fk_rotation = (
+                self.fk(joints)
+            )
+            position_error = float(
+                np.linalg.norm(
+                    fk_translation
+                    - translation
+                )
+            )
+            orientation_error = (
+                rotation_error_rad(
+                    fk_rotation,
+                    rotation,
+                )
+            )
+
+            if (
+                position_error
+                > IKFAST_REFERENCE_POSITION_M
+                or orientation_error
+                > IKFAST_REFERENCE_ROTATION_RAD
+            ):
+                continue
+
+            valid_solutions.append(
+                list(joints)
+            )
+
+        remaining = list(
+            enumerate(valid_solutions)
+        )
+        ordered = []
+
+        for seed in seed_bank:
+            if not remaining:
+                break
+
+            pick = min(
+                range(len(remaining)),
+                key=lambda i: (
+                    joint_distance_max(
+                        remaining[i][1],
+                        seed,
+                    ),
+                    remaining[i][0],
+                ),
+            )
+            unused_index, joints = (
+                remaining.pop(pick)
+            )
+            ordered.append(joints)
+
+        ordered.extend(
+            joints
+            for unused_index, joints
+            in remaining
+        )
+
+        finish_solutions = []
+
+        for joints in ordered:
+            state = set_gripper_closed(
+                set_arm_joints(
+                    robot_state,
+                    joints,
+                )
+            )
+            state_valid, unused_pairs = (
+                collision_check(
+                    check_validity,
+                    state,
+                )
+            )
+
+            if not state_valid:
+                continue
+
+            add_distinct_solution(
+                finish_solutions,
+                state,
+            )
+
+        return (
+            finish_solutions,
+            len(valid_solutions),
+        )
+
+
+def enumerate_finish_solutions_kdl(
+    compute_ik,
+    check_validity,
+    target,
+    seed_bank,
+    robot_state,
+):
+    """Original 34-seed FINISH implementation retained for restoration."""
+    finish_solutions = []
+    ik_hits = 0
+
+    for seed_joints in seed_bank:
+        seed_state = set_gripper_closed(
+            set_arm_joints(
+                robot_state,
+                seed_joints,
+            )
+        )
+        solution = solve_ik(
+            compute_ik,
+            target,
+            seed_state,
+        )
+
+        if solution is None:
+            continue
+
+        ik_hits += 1
+        valid, unused_pairs = collision_check(
+            check_validity,
+            solution,
+        )
+
+        if not valid:
+            continue
+
+        add_distinct_solution(
+            finish_solutions,
+            solution,
+        )
+
+    return finish_solutions, ik_hits
 
 
 def solve_ik(
@@ -884,6 +1232,21 @@ def main():
         )
     )
 
+    finish_ik_backend = str(
+        rospy.get_param(
+            "~finish_ik_backend",
+            "ikfast",
+        )
+    ).strip().lower()
+
+    if finish_ik_backend not in (
+        "ikfast",
+        "kdl",
+    ):
+        raise RuntimeError(
+            "~finish_ik_backend must be 'ikfast' or 'kdl'"
+        )
+
     print(
         "===== PHASE1-D DEEPEST-FIRST "
         "REVERSE SEARCH ====="
@@ -895,7 +1258,14 @@ def main():
     )
 
     print(
-        "FINISH seeds      : "
+        "FINISH IK backend : {}"
+        .format(
+            finish_ik_backend
+        )
+    )
+
+    print(
+        "FINISH ordering   : "
         "grasp + midpoint + {} Halton"
         .format(
             global_seed_count
@@ -1068,6 +1438,18 @@ def main():
         )
     )
 
+    finish_ikfast = None
+    tf_listener = None
+
+    if finish_ik_backend == "ikfast":
+        tf_buffer = tf2_ros.Buffer()
+        tf_listener = tf2_ros.TransformListener(
+            tf_buffer
+        )
+        finish_ikfast = CobottaFoldIkFast(
+            tf_buffer
+        )
+
     robot_state = (
         robot.get_current_state()
     )
@@ -1197,54 +1579,37 @@ def main():
                     seed,
                 )
 
-            finish_solutions = []
-
-            for seed_joints in seed_bank:
-                seed_state = (
-                    set_arm_joints(
-                        robot_state,
-                        seed_joints,
-                    )
-                )
-
-                seed_state = (
-                    set_gripper_closed(
-                        seed_state
-                    )
-                )
-
-                total_ik_calls += 1
-
-                solution = solve_ik(
-                    compute_ik,
-                    target,
-                    seed_state,
-                )
-
-                if solution is None:
-                    continue
-
-                index_summary[
-                    "finish_ik_solutions"
-                ] += 1
-
-                valid, pairs = (
-                    collision_check(
-                        check_validity,
-                        solution,
-                    )
-                )
-
-                if not valid:
-                    continue
-
-                if add_distinct_solution(
+            if finish_ik_backend == "ikfast":
+                (
                     finish_solutions,
-                    solution,
-                ):
-                    index_summary[
-                        "finish_collision_free_solutions"
-                    ] += 1
+                    finish_ik_hits,
+                ) = finish_ikfast.enumerate_finish_solutions(
+                    target,
+                    seed_bank,
+                    joint_limits,
+                    robot_state,
+                    check_validity,
+                )
+                total_ik_calls += 1
+            else:
+                (
+                    finish_solutions,
+                    finish_ik_hits,
+                ) = enumerate_finish_solutions_kdl(
+                    compute_ik,
+                    check_validity,
+                    target,
+                    seed_bank,
+                    robot_state,
+                )
+                total_ik_calls += len(seed_bank)
+
+            index_summary[
+                "finish_ik_solutions"
+            ] += int(finish_ik_hits)
+            index_summary[
+                "finish_collision_free_solutions"
+            ] += len(finish_solutions)
 
             if not finish_solutions:
                 continue
@@ -1451,6 +1816,8 @@ def main():
             int(global_seed_count),
         "finish_seed_rule":
             "grasp + midpoint + Halton",
+        "finish_ik_backend":
+            finish_ik_backend,
         "forward_baseline_seed":
             False,
         "max_joint_jump_deg":

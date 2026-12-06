@@ -13,6 +13,8 @@ find_package(catkin REQUIRED COMPONENTS
   visualization_msgs
 )
 
+find_package(LAPACK REQUIRED)
+
 ## System dependencies are found with CMake's conventions
 # find_package(Boost REQUIRED COMPONENTS system)
 
@@ -120,6 +122,39 @@ include_directories(
   ${catkin_INCLUDE_DIRS}
 )
 
+# C-2-1 vendors the hash-validated C-1 IKFast 73 inputs so a clean clone can
+# reproduce the library without depending on the separate validation tree.
+set(COBOTTA_IKFAST_SOLVER
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/cobotta_ikfast_solver.cpp")
+set(COBOTTA_IKFAST_HEADER
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/ikfast.h")
+
+if(NOT EXISTS "${COBOTTA_IKFAST_SOLVER}" OR NOT EXISTS "${COBOTTA_IKFAST_HEADER}")
+  message(FATAL_ERROR "Validated C-1 COBOTTA IKFast solver asset is missing")
+endif()
+
+file(SHA256 "${COBOTTA_IKFAST_SOLVER}" COBOTTA_IKFAST_SOLVER_SHA256)
+file(SHA256 "${COBOTTA_IKFAST_HEADER}" COBOTTA_IKFAST_HEADER_SHA256)
+if(NOT COBOTTA_IKFAST_SOLVER_SHA256 STREQUAL
+    "23689f773187f16a56c965eb13010406492875c3a3718acfbc8eae60c87d0633")
+  message(FATAL_ERROR "Validated C-1 COBOTTA IKFast solver hash changed")
+endif()
+if(NOT COBOTTA_IKFAST_HEADER_SHA256 STREQUAL
+    "13854107e90c3e0d55c33051469316b3f7e0ae664bf312f2190a5052cc9965fe")
+  message(FATAL_ERROR "Validated C-1 IKFast header hash changed")
+endif()
+
+add_library(cobotta_fold_ikfast SHARED
+  "${COBOTTA_IKFAST_SOLVER}"
+  src/cobotta_fold_ikfast_c_api.cpp
+)
+target_compile_definitions(cobotta_fold_ikfast PRIVATE IKFAST_NO_MAIN)
+target_compile_features(cobotta_fold_ikfast PRIVATE cxx_std_11)
+target_include_directories(cobotta_fold_ikfast PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+target_link_libraries(cobotta_fold_ikfast ${LAPACK_LIBRARIES})
+
 ## Declare a C++ library
 # add_library(${PROJECT_NAME}
 #   src/${PROJECT_NAME}/origami_grasp_bridge.cpp
@@ -184,6 +219,10 @@ catkin_install_python(PROGRAMS
 #   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
 #   RUNTIME DESTINATION ${CATKIN_GLOBAL_BIN_DESTINATION}
 # )
+
+install(TARGETS cobotta_fold_ikfast
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+)
 
 ## Mark cpp header files for installation
 # install(DIRECTORY include/${PROJECT_NAME}/
