@@ -974,6 +974,7 @@ def reverse_fold_track(
     trajectory,
     compute_ik,
     check_validity,
+    trajectory_out=None,
 ):
     seed = copy.deepcopy(
         finish_state
@@ -984,6 +985,10 @@ def reverse_fold_track(
             seed
         )
     )
+
+    validated_trajectory = [
+        list(previous_joints)
+    ]
 
     # finish point自体はすでに
     # Collision-free確認済み。
@@ -1072,6 +1077,15 @@ def reverse_fold_track(
             current_joints
         )
 
+        validated_trajectory.append(
+            list(current_joints)
+        )
+
+    if trajectory_out is not None:
+        trajectory_out[:] = (
+            validated_trajectory
+        )
+
     return (
         True,
         seed,
@@ -1084,6 +1098,7 @@ def reverse_p0_to_pre(
     pre_record,
     compute_ik,
     check_validity,
+    trajectory_out=None,
 ):
     grasp_pose = dict_pose_to_pose(
         pre_record[
@@ -1113,6 +1128,10 @@ def reverse_p0_to_pre(
             seed
         )
     )
+
+    validated_trajectory = [
+        list(previous_joints)
+    ]
 
     # step0=P0はfold reverseで
     # 既に評価済みなのでstep1からPREへ。
@@ -1206,6 +1225,15 @@ def reverse_p0_to_pre(
 
         previous_joints = (
             current_joints
+        )
+
+        validated_trajectory.append(
+            list(current_joints)
+        )
+
+    if trajectory_out is not None:
+        trajectory_out[:] = (
+            validated_trajectory
         )
 
     return (
@@ -1640,6 +1668,8 @@ def main():
             for branch_index, branch in enumerate(
                 finish_solutions
             ):
+                fold_trajectory_reverse = []
+
                 (
                     reverse_ok,
                     p0_state,
@@ -1650,6 +1680,7 @@ def main():
                     trajectory,
                     compute_ik,
                     check_validity,
+                    fold_trajectory_reverse,
                 )
 
                 # reverse_fold_track内部のIK数
@@ -1662,6 +1693,8 @@ def main():
                     "reverse_fold_success"
                 ] += 1
 
+                pre_trajectory_reverse = []
+
                 (
                     pre_ok,
                     pre_state,
@@ -1671,6 +1704,7 @@ def main():
                     pre_lookup[cid],
                     compute_ik,
                     check_validity,
+                    pre_trajectory_reverse,
                 )
 
                 if not pre_ok:
@@ -1679,6 +1713,56 @@ def main():
                 index_summary[
                     "pre_success"
                 ] += 1
+
+                pre_joints = (
+                    extract_arm_joints(
+                        pre_state
+                    )
+                )
+
+                p0_joints = (
+                    extract_arm_joints(
+                        p0_state
+                    )
+                )
+
+                finish_joints = [
+                    float(v)
+                    for v in branch[
+                        "joints"
+                    ]
+                ]
+
+                joint_trajectory = (
+                    list(reversed(
+                        pre_trajectory_reverse
+                    ))
+                    + list(reversed(
+                        fold_trajectory_reverse
+                    ))[1:]
+                )
+
+                waypoint_count = (
+                    PRE_STEPS
+                    + finish_index
+                    + 1
+                )
+
+                if (
+                    len(joint_trajectory)
+                    != waypoint_count
+                    or joint_trajectory[0]
+                    != pre_joints
+                    or joint_trajectory[
+                        PRE_STEPS
+                    ] != p0_joints
+                    or joint_trajectory[-1]
+                    != finish_joints
+                ):
+                    raise RuntimeError(
+                        "joint trajectory "
+                        "endpoint mismatch"
+                    )
 
                 found = {
                     "finish_index":
@@ -1726,20 +1810,29 @@ def main():
                             branch_index
                         ),
                     "finish_joints_rad":
-                        [
-                            float(v)
-                            for v in branch[
-                                "joints"
-                            ]
-                        ],
+                        finish_joints,
                     "p0_joints_rad":
-                        extract_arm_joints(
-                            p0_state
-                        ),
+                        p0_joints,
                     "pre_joints_rad":
-                        extract_arm_joints(
-                            pre_state
+                        pre_joints,
+                    "joint_names":
+                        list(
+                            COBOTTA_JOINTS
                         ),
+                    "joint_trajectory_rad":
+                        joint_trajectory,
+                    "waypoint_count":
+                        int(
+                            waypoint_count
+                        ),
+                    "p0_waypoint_index":
+                        int(
+                            PRE_STEPS
+                        ),
+                    "trajectory_order":
+                        "pre_grasp_to_finish",
+                    "trajectory_scope":
+                        "reverse_search_validated",
                 }
 
                 break
