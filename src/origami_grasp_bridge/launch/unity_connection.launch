@@ -1,0 +1,9 @@
+<launch>
+  <arg name="tcp_ip" default="127.0.0.1"/>
+  <arg name="tcp_port" default="10000"/>
+
+  <include file="$(find ros_tcp_endpoint)/launch/endpoint.launch">
+    <arg name="tcp_ip" value="$(arg tcp_ip)"/>
+    <arg name="tcp_port" value="$(arg tcp_port)"/>
+  </include>
+</launch>

@@ -1,0 +1,7 @@
+<launch>
+  <arg name="use_rviz" default="true"/>
+
+  <include file="$(find origami_grasp_bridge)/launch/test7_environment.launch">
+    <arg name="use_rviz" value="$(arg use_rviz)"/>
+  </include>
+</launch>

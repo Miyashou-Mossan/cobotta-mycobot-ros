@@ -1,4 +1,6 @@
 <launch>
+  <arg name="use_rviz" default="true"/>
+
   <!--
     Test 7 integrated visualization environment
 
@@ -10,7 +12,9 @@
       - table, robot mounts, and paper stand
   -->
 
-  <include file="$(find cobotta_mycobot_dual_robot_moveit_config)/launch/demo.launch"/>
+  <include file="$(find cobotta_mycobot_dual_robot_moveit_config)/launch/demo.launch">
+    <arg name="use_rviz" value="$(arg use_rviz)"/>
+  </include>
 
   <node
     pkg="origami_grasp_bridge"

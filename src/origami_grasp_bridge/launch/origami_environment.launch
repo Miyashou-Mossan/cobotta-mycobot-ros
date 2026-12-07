@@ -1,0 +1,14 @@
+<launch>
+  <arg name="use_rviz" default="true"/>
+  <arg name="tcp_ip" default="127.0.0.1"/>
+  <arg name="tcp_port" default="10000"/>
+
+  <include file="$(find origami_grasp_bridge)/launch/robot_environment.launch">
+    <arg name="use_rviz" value="$(arg use_rviz)"/>
+  </include>
+
+  <include file="$(find origami_grasp_bridge)/launch/unity_connection.launch">
+    <arg name="tcp_ip" value="$(arg tcp_ip)"/>
+    <arg name="tcp_port" value="$(arg tcp_port)"/>
+  </include>
+</launch>
