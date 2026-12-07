@@ -22,6 +22,7 @@ from geometry_msgs.msg import (
     PoseStamped,
 )
 from std_msgs.msg import String
+from cobotta_generic_gripper import set_gripper
 from urdf_parser_py.urdf import URDF
 
 from moveit_msgs.msg import MoveItErrorCodes
@@ -76,6 +77,7 @@ R_GRASP = np.array(
 )
 
 GRIPPER_CLOSED = 0.0
+GRIPPER_OPEN = 0.015
 
 IK_TIMEOUT = 0.10
 
@@ -680,6 +682,7 @@ def solve_ik(
     compute_ik,
     target,
     seed_state,
+    gripper_opening_m=GRIPPER_CLOSED,
 ):
     req = GetPositionIKRequest()
 
@@ -714,8 +717,14 @@ def solve_ik(
     ):
         return None
 
-    return set_gripper_closed(
-        res.solution
+    if gripper_opening_m == GRIPPER_CLOSED:
+        return set_gripper_closed(
+            res.solution
+        )
+
+    return set_gripper(
+        res.solution,
+        gripper_opening_m,
     )
 
 
@@ -1099,6 +1108,7 @@ def reverse_p0_to_pre(
     compute_ik,
     check_validity,
     trajectory_out=None,
+    gripper_opening_m=GRIPPER_CLOSED,
 ):
     grasp_pose = dict_pose_to_pose(
         pre_record[
@@ -1133,8 +1143,8 @@ def reverse_p0_to_pre(
         list(previous_joints)
     ]
 
-    # step0=P0はfold reverseで
-    # 既に評価済みなのでstep1からPREへ。
+    # step0=P0は指定されたグリッパ開度で
+    # 呼び出し元が評価済みなのでstep1からPREへ。
     for step in range(
         1,
         PRE_STEPS + 1,
@@ -1155,6 +1165,7 @@ def reverse_p0_to_pre(
             compute_ik,
             target,
             seed,
+            gripper_opening_m=gripper_opening_m,
         )
 
         if solution is None:
@@ -1552,6 +1563,10 @@ def main():
                 0,
             "reverse_fold_success":
                 0,
+            "p0_open_success":
+                0,
+            "p0_open_failure":
+                0,
             "pre_success":
                 0,
         }
@@ -1693,6 +1708,30 @@ def main():
                     "reverse_fold_success"
                 ] += 1
 
+                # P0 CLOSEは折り軌道探索で評価済み。
+                # 腕姿勢を固定してOPEN側の端点を評価する。
+                p0_state_open = set_gripper(
+                    p0_state,
+                    GRIPPER_OPEN,
+                )
+
+                open_valid, open_pairs = collision_check(
+                    check_validity,
+                    p0_state_open,
+                )
+
+                if not open_valid:
+                    index_summary["p0_open_failure"] += 1
+                    print(
+                        "P0_OPEN_COLLISION:",
+                        cid,
+                        branch_index,
+                        open_pairs,
+                    )
+                    continue
+
+                index_summary["p0_open_success"] += 1
+
                 pre_trajectory_reverse = []
 
                 (
@@ -1700,11 +1739,12 @@ def main():
                     pre_state,
                     pre_failure,
                 ) = reverse_p0_to_pre(
-                    p0_state,
+                    p0_state_open,
                     pre_lookup[cid],
                     compute_ik,
                     check_validity,
                     pre_trajectory_reverse,
+                    gripper_opening_m=GRIPPER_OPEN,
                 )
 
                 if not pre_ok:
@@ -1833,6 +1873,19 @@ def main():
                         "pre_grasp_to_finish",
                     "trajectory_scope":
                         "reverse_search_validated",
+                    "gripper_motion": {
+                        "initial_opening_m": GRIPPER_OPEN,
+                        "final_opening_m": GRIPPER_CLOSED,
+                        "events": [
+                            {
+                                "waypoint_index": int(PRE_STEPS),
+                                "from_m": GRIPPER_OPEN,
+                                "to_m": GRIPPER_CLOSED,
+                                "arm_fixed": True,
+                                "collision_check": "endpoints_only",
+                            }
+                        ],
+                    },
                 }
 
                 break
