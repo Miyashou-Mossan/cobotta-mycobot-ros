@@ -1,6 +1,6 @@
 # AI作業ガイド — 起動・準備（Codex / ChatGPT）
 
-作成日：2026-12-07。起動機能の参照用。研究状態の正本ではない。Git登録前の案。
+作成日：2026-12-07。起動機能の参照用。研究状態の正本ではない。Git登録・GitHub反映済み。
 
 ## 最初に読むもの
 研究カタログ `Miyashou-Mossan/research-miyamoto-catalog` の `CHAT_BOOTSTRAP.md` に従う。原則 `CURRENT_STATE.yaml` → `MAINLINE_ASSET_INDEX.csv` → `FUNCTION_LINEAGE.yaml` → `CATALOG_INDEX.md`。判断・変更・承認待ちは `STATUS_RULES.yaml`、`DECISION_QUEUE.yaml` も確認。派生情報や旧資産は必要時のみ。現在状態はMemoryや本書だけで確定しない。アクセス不可なら明示し、必要な正本だけを要求する。
@@ -63,4 +63,4 @@ rosrun origami_grasp_bridge check_origami_environment.py
 
 > 起動・準備関連のタスクは `docs/origami_startup/AI_GUIDE.md` を参照。研究状態・方式の判断は研究カタログ `CHAT_BOOTSTRAP.md` の正本参照順序に従う。対象外変更や実機実行をしない。必要なファイルとログだけを読む。
 
-ChatGPTは研究カタログの `CATALOG_INDEX.md` / `MAINLINE_ASSET_INDEX.csv` から本資料と対象ソースを辿れるようにする案。既存の `CHAT_BOOTSTRAP.md` の優先順位・必須参照順序は変更しない。登録・Git保存は別途差分確認・承認後。
+ChatGPTは研究カタログの `CATALOG_INDEX.md` / `MAINLINE_ASSET_INDEX.csv` から本資料と対象ソースを辿れるようにする案。既存の `CHAT_BOOTSTRAP.md` の優先順位・必須参照順序は変更しない。研究カタログへの登録状態は現在の正本で確認する。

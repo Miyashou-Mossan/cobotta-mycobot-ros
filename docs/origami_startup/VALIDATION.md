@@ -1,6 +1,6 @@
 # 起動・準備機能の検証記録 — 2026-12-07
 
-状態：ユーザー提供の実行ログとCodex報告に基づく記録案。Git登録前。研究全体のStage 3完了を意味しない。
+状態：ユーザー提供の実行ログとCodex報告に基づく検証記録。Git登録・GitHub反映済み。研究全体のStage 3完了を意味しない。
 
 ## 変更範囲
 ROS root `~/catkin_ws`、実装対象は `src/origami_grasp_bridge/` 以下。
@@ -8,7 +8,7 @@ ROS root `~/catkin_ws`、実装対象は `src/origami_grasp_bridge/` 以下。
 - 既存 `launch/test7_environment.launch`：use_rviz引数の追加・demo.launchへの転送（既定true）。
 - 新規 `scripts/check_origami_environment.py`（実行権限755）。最終SHA-256（Codex報告）：`fb1a79b53e2455d450ebde4639648f67e8cb050c0ac6ae495580601d25e2f990`。
 - Unityコード変更なし。既存localhost設定とEditorを利用。Editor版はProjectVersion.txtで2020.3.25f1を確認（旧資料の2020.3.26f1と区別）。
-- 実装開始時のローカルROS commit `b6757cd0ebe979f0f3ad4c57104c7fe0581f1164`（branch mycobot-contact-boundary）。他の未保存変更あり。新規起動機能のcommit未確定。既存変更を同時に保存しない。
+- 実装開始時のローカルROS commit `b6757cd0ebe979f0f3ad4c57104c7fe0581f1164`（branch mycobot-contact-boundary）。他の未保存変更あり。起動機能はcommit e9188ca、AI参照ルールはcommit 3bee7e3に保存済み。既存変更を同時に保存しない。
 
 ## 確認済み仕様
 診断の必須条件：Fake Controllerパラメータ `moveit_fake_controller_manager/MoveItFakeControllerManager`、サービス `/compute_ik` `/compute_fk` `/check_state_validity` `/get_planning_scene`（登録確認）、SRDFルート直下に `cobotta_arm` `mycobot_arm` `dual_arm`、TF world→paper_center (0.260,-0.070,0.107) m / RPY (0,0,π/4) rad、基本Collision `ground` `cobotta_mount` `mycobot_mount` `paper_stand`。TFの許容差は各成分0.0001 m、各RPY角0.001 rad。追加group/objectは許容。既定タイムアウト3秒/操作（全状況での壁時計上限は保証しない）。TCPポート優先順位：CLI `--tcp-port` → 検出Endpointのprivate parameter → 10000。
@@ -45,4 +45,4 @@ ROS root `~/catkin_ws`、実装対象は `src/origami_grasp_bridge/` 以下。
 - 独立したrobot_environment.launchのみのランタイム試験（統合経由の起動は確認済み）。旧Launch直接起動の回帰は静的確認。
 - 別PC・非localhost・port上書きのランタイム、ポート競合/重複起動時の異常系ランタイム、全般的なタイムアウト保証。
 - 全67点の一致・幾何学的妥当性、紙面変換後の軌道生成、衝突安全性、実機動作。
-- Gitへの保存、カタログへの登録は別工程。最新正本を読み、起動改善の項目だけを追記・更新する。既存Stage/NEXT ACTION/Goldenを変更しない。
+- Gitへの保存・GitHubへの反映は完了。カタログへの登録状態は研究正本を参照する。最新正本を読み、起動改善の項目だけを追記・更新する。既存Stage/NEXT ACTION/Goldenを変更しない。
